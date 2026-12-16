@@ -107,8 +107,14 @@ across 2,523 products; eligible Sample B contains 5,533 observations across
 `fit_within_product` demeans outcomes and regressors by `StockCode`, includes
 week effects, and clusters standard errors by `StockCode`. The saved notebook
 outputs select within-product OLS with week effects on Sample E. The headline
-`log_invoices` coefficient is -0.397409 (clustered SE 0.014191). Invoice
-coefficients range from about -0.31 to -0.49 across notebooks 04 and 05.
+`log_invoices` coefficient is -0.397409 (product-clustered SE 0.0142;
+week-clustered SE 0.0215). Sampling CIs are probably too narrow. The
+specification range is -0.31 to -0.49 (two alternative specifications, not a
+bound).
+
+Influence checks give -0.396 after dropping the top 1% products by units and
+-0.413 after dropping the 20 largest price-ratio products, compared with the
+baseline -0.397.
 
 | Sample/specification | Outcome | `log_price` coefficient | Clustered SE | Observations | Products |
 |---|---|---:|---:|---:|---:|
@@ -132,6 +138,8 @@ bucket, the identified group's median price ratio is 1.000; the missing-ID
 group's bucket medians range from 1.920 to 2.000. This is evidence of distinct
 price patterns, but the distributions are not proof of non-overlapping tiers.
 The idea that missing CustomerID identifies a retail tier is a hypothesis.
+Across 42,213 matched product-weeks, the median missing/identified modal-price
+ratio is 1.98; 66.3% are in 1.8-2.2, consistent with two price levels.
 
 Within-product estimates by CustomerID status are:
 
@@ -160,22 +168,22 @@ the main model.
 ## Scenario analysis
 
 Notebook 06 reports All-group line-value scenarios using the invoice
-coefficient as a conservative case, holding units per invoice constant, and
-the units coefficient as an upper bound. Line value is price x quantity, not
-revenue or profit, and there is no cost data. The intervals below are 95% CIs
-from coefficient uncertainty only.
+coefficient for the invoice-only scenario (order size held fixed) and the
+units coefficient for the units scenario (includes order size). Line value is
+price x quantity, not revenue or profit, and there is no cost data. The
+intervals below are 95% CIs from coefficient uncertainty only.
 
-| Price change | Conservative | 95% CI | Upper bound | 95% CI |
+| Price change | Invoice-only (order size held fixed) | 95% CI | Units (includes order size) | 95% CI |
 |---:|---:|---:|---:|---:|
 | -10% | -6.152% | [-6.426%, -5.876%] | 5.437% | [4.901%, 5.975%] |
 | -5% | -3.044% | [-3.182%, -2.905%] | 2.611% | [2.357%, 2.865%] |
 | +5% | 2.984% | [2.844%, 3.124%] | -2.422% | [-2.652%, -2.192%] |
 | +10% | 5.911% | [5.631%, 6.193%] | -4.676% | [-5.114%, -4.236%] |
 
-The two bounds have opposite signs, so no price-direction recommendation is
-supported. The units elasticity is probably overstated because large orders
-carry lower prices: 34.7% of identified lines with `Quantity >= 24` are priced
-below the product median.
+The two scenarios have opposite signs, so no price-direction recommendation
+is supported. The units estimate may mix price response with volume discounts;
+not measured here: large orders carry lower prices, with 34.7% of identified
+lines with `Quantity >= 24` priced below the product median.
 
 ## Limitations and open work
 
